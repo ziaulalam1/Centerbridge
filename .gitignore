@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+out/
+*.tar.gz
+*.sha256
+.DS_Store
+.claude/
