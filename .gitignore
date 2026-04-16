@@ -7,3 +7,6 @@ out/
 *.sha256
 .DS_Store
 .claude/
+CLAUDE.md
+INTERVIEW.md
+INTERVIEW_CHEATSHEET.md
