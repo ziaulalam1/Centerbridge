@@ -1,6 +1,6 @@
 # Webhook Relay & Event Inbox
 
-Something that came up a lot in Professor Chung's CS 154 at LIU Brooklyn was the difference between a packet being sent and a packet being confirmed received — and how most application-layer systems simply take it for granted that the thing arrived. I wanted to build something that would really close that gap. This is a backend service that accepts inbound webhook events, writes each one to PostgreSQL prior to sending an acknowledgement, and then sends each one asynchronously to whatever internal destination URLs you configure, with retries, idempotency enforcement and a complete audit trail of each attempt; nothing is ever accepted and quietly discarded.
+The gap between a packet being sent and a packet being confirmed received is something most application-layer systems take for granted. This service closes that gap explicitly. It accepts inbound webhook events, writes each one to PostgreSQL before sending an acknowledgement, then delivers each one asynchronously to configured destination URLs with retries, idempotency enforcement, and a complete audit trail. Nothing is accepted and quietly discarded.
 
 **Stack:** Python 3 · FastAPI · asyncpg · PostgreSQL · k6
 
