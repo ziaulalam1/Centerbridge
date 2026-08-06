@@ -44,7 +44,7 @@ docker run -d \
   -e POSTGRES_USER=relay \
   -e POSTGRES_PASSWORD=relay \
   -e POSTGRES_DB=webhook_relay \
-  -p 5432:5432 \
+  -p 5433:5432 \
   postgres:16
 ```
 
@@ -52,7 +52,7 @@ docker run -d \
 
 ```bash
 DATABASE_URL=postgres://relay:relay@localhost:5433/webhook_relay \
-  uvicorn app.main:app --reload --port 8000
+  uvicorn app.main:app --reload --port 8001
 ```
 
 The app starts on **http://localhost:8001**.
@@ -79,9 +79,9 @@ curl http://localhost:8001/readyz
 
 ## Load Tests (k6)
 
-> Requires [k6](https://k6.io/docs/get-started/installation/) and a running instance with the ingestion endpoint available (see planned features above).
+> Requires [k6](https://k6.io/docs/get-started/installation/) and a running instance with the ingestion endpoint available (see Local Setup above).
 
-All tests require an `API_KEY` environment variable. Pass `TARGET_URL` to target port 8000.
+All tests require an `API_KEY` environment variable. Pass `TARGET_URL` to target port 8001.
 
 Results are written to `out/` by convention — create it first:
 
