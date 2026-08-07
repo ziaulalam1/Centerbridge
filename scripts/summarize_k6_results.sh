@@ -43,16 +43,6 @@ check_deps() {
   done
 }
 
-fmt_ms() {
-  # Format a millisecond float value to 2 decimal places with unit
-  printf "%.2f ms" "$1"
-}
-
-fmt_pct() {
-  # Format a rate (0.0–1.0) as a percentage
-  printf "%.2f%%" "$(echo "$1 * 100" | bc -l)"
-}
-
 # ---------------------------------------------------------------------------
 # Argument parsing
 # ---------------------------------------------------------------------------

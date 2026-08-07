@@ -98,10 +98,8 @@ OUTPUT_DIR="$(dirname "$OUTPUT")"
 # Build WHERE clause
 # ---------------------------------------------------------------------------
 
-# Base time filter
 WHERE="created_at >= '${FROM}' AND created_at <= '${TO}'"
 
-# Status filter
 case "${STATUS_FILTER}" in
   dead_lettered)
     # Dead-lettered = failed with no remaining retry budget.

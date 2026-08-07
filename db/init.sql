@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS api_keys (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     source_id   TEXT NOT NULL UNIQUE,
-    key_hash    TEXT NOT NULL,           -- bcrypt hash of the raw key
+    key_hash    TEXT NOT NULL,           -- SHA-256 hex digest of the raw key (see app/auth.py)
     destination_url TEXT NOT NULL,       -- where to forward events from this source
     rate_limit_rps  INT NOT NULL DEFAULT 10,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),

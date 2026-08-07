@@ -128,21 +128,6 @@ AUTH_HEADER="Authorization: Bearer ${ADMIN_API_TOKEN}"
 if [[ "$MODE" == "single" ]]; then
   log "Replaying single event: ${EVENT_ID}"
 
-  PAYLOAD_ARGS=()
-  if [[ -n "$DESTINATION_URL" ]]; then
-    PAYLOAD_ARGS+=(--argjson destination_url "\"${DESTINATION_URL}\"")
-  fi
-
-  # TODO: Adjust JSON payload keys to match your admin API schema
-  PAYLOAD=$(jq -n \
-    --arg event_id "$EVENT_ID" \
-    ${DESTINATION_URL:+--arg destination_url "$DESTINATION_URL"} \
-    '{
-      event_id: $event_id
-    } + (if $ENV.destination_url? then {destination_url: $ENV.destination_url} else {} end)'
-  )
-
-  # Simpler approach: build payload conditionally
   if [[ -n "$DESTINATION_URL" ]]; then
     PAYLOAD=$(jq -n \
       --arg event_id        "$EVENT_ID" \

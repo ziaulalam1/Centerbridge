@@ -125,7 +125,6 @@ echo "  Endpoint: ${METRICS_ENDPOINT}"
 echo "  Output:   ${OUTPUT}"
 
 # ---------------------------------------------------------------------------
-# Fetch each metric
 # TODO: Replace each query_path with the correct path or PromQL query for
 #       your metrics backend. Paths below are illustrative placeholders.
 # ---------------------------------------------------------------------------

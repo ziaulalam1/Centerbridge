@@ -76,7 +76,6 @@ async def _attempt_delivery(conn, event: dict) -> None:
     except Exception as exc:
         error_detail = str(exc)
 
-    # Determine next state
     if outcome == "succeeded":
         new_status = "succeeded"
         next_attempt_sql = "now()"
