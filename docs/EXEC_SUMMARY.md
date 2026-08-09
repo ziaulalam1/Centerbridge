@@ -1,9 +1,6 @@
 # Executive Summary — Webhook Relay & Event Inbox
 
-**Document Owner:** Engineering / Compliance
-**Classification:** Internal — Confidential
 **Last Reviewed:** 2026-02-24
-**Review Cadence:** Quarterly
 
 ---
 

@@ -1,15 +1,12 @@
 # Evidence Index — Webhook Relay & Event Inbox
 
-**Document Owner:** Engineering / Compliance
-**Classification:** Internal — Confidential
 **Last Reviewed:** 2026-02-24
-**Review Cadence:** Quarterly or after any material incident
 
 ---
 
 ## Purpose
 
-This index enumerates every compliance evidence artifact for the Webhook Relay & Event Inbox system. Each entry identifies the artifact's file path, how it is produced, and what compliance question it answers. Examiners and auditors should use this index as the starting point for any evidence request.
+This index enumerates every compliance evidence artifact for the Webhook Relay & Event Inbox system. Each entry identifies the artifact's file path, how it is produced, and what compliance question it answers.
 
 ---
 
