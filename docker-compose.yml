@@ -15,6 +15,12 @@ services:
     networks:
       - webhook_relay_net
 
+  # SINGLE PROCESS, DELIBERATELY. Rate-limit buckets live in process memory
+  # (app/ratelimit.py), so N replicas would grant every API key N times its
+  # configured rate. The in-process delivery worker has the same property, and
+  # its batch claim is not transactional, so two workers could double-claim the
+  # same events. Do not add `deploy.replicas`, a second app service, or
+  # `--workers` to uvicorn until that state moves to Postgres or Redis.
   app:
     build: .
     env_file: .env

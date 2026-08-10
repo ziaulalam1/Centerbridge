@@ -12,12 +12,11 @@ Async delivery worker.
 import asyncio
 import json
 import logging
-import time
-from collections import defaultdict
 
 import httpx
 
 from app.database import get_pool
+from app.ratelimit import delivery_buckets
 
 logger = logging.getLogger(__name__)
 
@@ -27,21 +26,21 @@ MAX_DELAY = 600     # 10 minutes
 POLL_INTERVAL = 5   # seconds between worker sweeps
 BATCH_SIZE = 50
 
-# Per-destination token buckets: {destination_url: (tokens, last_refill_ts)}
-_buckets: dict[str, tuple[float, float]] = defaultdict(lambda: (0.0, 0.0))
-
-
 def _acquire_token(destination_url: str, rate_limit_rps: int) -> bool:
-    """Simple token-bucket rate limiter. Returns True if request is allowed."""
-    tokens, last_refill = _buckets[destination_url]
-    now = time.monotonic()
-    elapsed = now - last_refill
-    tokens = min(float(rate_limit_rps), tokens + elapsed * rate_limit_rps)
-    if tokens < 1:
-        _buckets[destination_url] = (tokens, now)
-        return False
-    _buckets[destination_url] = (tokens - 1, now)
-    return True
+    """Per-destination delivery limit. Returns True if the POST may proceed."""
+    return delivery_buckets.acquire(destination_url, rate_limit_rps)
+
+
+def next_retry_delay(attempt_no: int) -> int:
+    """
+    Seconds to wait before retry number attempt_no, capped at MAX_DELAY.
+
+    attempt_no is 1-based: the delay after the first failed attempt is
+    BASE_DELAY * 2, not BASE_DELAY. The schedule doubles until it reaches the
+    cap and stays there, so an event that keeps failing is retried at most
+    every MAX_DELAY seconds until MAX_ATTEMPTS dead-letters it.
+    """
+    return min(BASE_DELAY * (2 ** attempt_no), MAX_DELAY)
 
 
 async def _attempt_delivery(conn, event: dict) -> None:
@@ -84,7 +83,7 @@ async def _attempt_delivery(conn, event: dict) -> None:
         outcome = "dead_lettered"
         next_attempt_sql = "now()"
     else:
-        delay = min(BASE_DELAY * (2 ** attempt_no), MAX_DELAY)
+        delay = next_retry_delay(attempt_no)
         new_status = "failed"
         next_attempt_sql = f"now() + interval '{delay} seconds'"
 

@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 
 from app.auth import verify_api_key
 from app.database import get_pool
+from app.ratelimit import INGEST_RATE_LIMIT_RPS, ingest_buckets
 
 router = APIRouter()
 
@@ -17,9 +18,20 @@ async def inbound_webhook(
     """
     Receive an inbound webhook event.
     - Authenticates via X-Api-Key header.
+    - Rate limits per API key, shedding excess with 429 and Retry-After.
     - Deduplicates by (source_id, Idempotency-Key) if header is present.
     - Persists raw payload + headers before returning 202.
     """
+    # Shed before doing any work beyond auth: a throttled request costs one key
+    # lookup and no parse, no connection, no write. 429 rather than 503 because
+    # the caller is over its own limit and should retry; the service is healthy.
+    if not ingest_buckets.acquire(source["source_id"], INGEST_RATE_LIMIT_RPS):
+        raise HTTPException(
+            status_code=429,
+            detail="Rate limit exceeded for this API key",
+            headers={"Retry-After": "1"},
+        )
+
     try:
         payload = await request.json()
     except Exception:
