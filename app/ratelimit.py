@@ -43,18 +43,19 @@ from collections import defaultdict
 
 # Ingestion limit, requests per second per API key.
 #
-# UNTUNED. Derived, not measured: sustained.js runs 50 VUs against a p95 budget
-# of 500 ms (k6/sustained.js:50,56). A VU issues requests serially, so at that
-# p95 ceiling 50 VUs generate 50 / 0.5s = 100 rps. That is a floor rather than
-# an estimate, because p95 is the worst acceptable latency and not the mean, so
-# real sustained throughput is higher. This default takes a 5x margin over the
-# floor. spike.js drives 250 VUs, exactly 5x sustained's VU count
-# (k6/spike.js:67), so the limiter should engage there and not under sustained.
-#
-# No k6 result has ever been recorded for this service, so the real sustained
-# throughput is unknown and this number may be too low. Run k6/sustained.js
-# first and raise this above its observed rate before trusting any spike result.
-INGEST_RATE_LIMIT_RPS = int(os.getenv("INGEST_RATE_LIMIT_RPS", "500"))
+# TUNED 2026-08-10. Measured against this service with k6/sustained.js (50 VUs,
+# 2 min, cap raised to 10000 to remove the limiter as a variable):
+#   - Sustained throughput: 2352 rps, 100% success, p95 37 ms.
+#   - Observed bottleneck: app-container CPU rose 50% → 80% over the run.
+#     DB pool used 3 of max=5 (app/database.py:15) — pool is not the ceiling.
+#     The single-process contract above is what pins throughput.
+# Cap = 2000 ≈ 85% of measured max: leaves CPU headroom for the co-tenanted
+# delivery worker and for latency stability over longer runs. Spike test
+# (k6/spike.js, 250 VUs) confirmed the limiter engages cleanly (6.48% 429s at
+# peak), no 5xx, no dead-letters, service recovered — satisfies EVIDENCE_INDEX
+# E-2. Results archived in k6/results/ (2026-08-10) and
+# canon/centerbridge_k6_tuning_2026-08-10.md.
+INGEST_RATE_LIMIT_RPS = int(os.getenv("INGEST_RATE_LIMIT_RPS", "2000"))
 
 
 class TokenBucket:

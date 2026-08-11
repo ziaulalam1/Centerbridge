@@ -10,3 +10,8 @@ out/
 CLAUDE.md
 INTERVIEW.md
 INTERVIEW_CHEATSHEET.md
+
+# k6 raw per-sample dumps (--out json=) are multi-GB and useless as evidence.
+# Keep the summary exports (--summary-export=) — those are the E-0/E-1/E-2 artifacts.
+k6/results/*.json
+!k6/results/*_summary.json
